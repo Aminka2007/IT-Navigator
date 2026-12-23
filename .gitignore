@@ -14,5 +14,3 @@ __pycache__/
 
 # Секреты и локальные конфиги
 .env
-
-data/IT_vacancies_full.csv

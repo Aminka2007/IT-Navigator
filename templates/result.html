@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Твой результат</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f4f4f9; }
+        .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; border-left: 5px solid #4CAF50; }
+        h1 { color: #333; }
+        .salary { color: #2196F3; font-weight: bold; }
+        .tag { display: inline-block; background: #e0e0e0; padding: 3px 8px; border-radius: 4px; margin: 2px; font-size: 13px; }
+        .tag.missing { background: #ffe0b2; }
+        .roadmap { background: #f9f9f9; padding: 15px; margin-top: 15px; border-radius: 5px; }
+        .roadmap li { margin: 8px 0; }
+        .save-btn { background: #2196F3; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { margin: 0 10px; color: #4CAF50; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/">🏠 Главная</a>
+        <a href="/analytics">📊 Аналитика</a>
+    </div>
+    <h1>🎯 Мы подобрали для тебя направления!</h1>
+
+    {% if recommendations %}
+        {% for rec in recommendations %}
+        <div class="card">
+            <h2>{{ rec.role }}</h2>
+            <p>Совпадение: <b>{{ (rec.score * 100)|int }}%</b> навыков</p>
+            <p class="salary">💰 Медианная ЗП: {{ "%.0f"|format(rec.median_salary) }} руб.</p>
+            <p>📋 Вакансий на hh.ru: <b>{{ rec.vacancy_count }}</b></p>
+
+            <p><b>✅ Твои навыки, которые подходят:</b></p>
+            <div>
+                {% for s in rec.matched_skills %}
+                    <span class="tag">{{ s }}</span>
+                {% endfor %}
+            </div>
+
+            <p><b>📚 Чему стоит научиться:</b></p>
+            <div>
+                {% for s in rec.missing_skills %}
+                    <span class="tag missing">{{ s }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="roadmap">
+                <h3>🗺️ Roadmap обучения</h3>
+                <p><i>{{ rec.roadmap.description }}</i></p>
+                <ul>
+                    {% for step in rec.roadmap.steps %}
+                        <li>{{ step }}</li>
+                    {% endfor %}
+                </ul>
+                <p><b>Полезные ресурсы:</b></p>
+                <ul>
+                    {% for res in rec.roadmap.resources %}
+                        <li>{{ res }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <button class="save-btn" onclick="saveResult('{{ rec.role }}', '{{ rec.score }}')">💾 Сохранить результат</button>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>По твоим ответам не удалось подобрать направление. Попробуй выбрать другие варианты!</p>
+    {% endif %}
+
+    <p>Твои навыки: <b>{{ user_skills | join(', ') }}</b></p>
+    <a href="/">← Пройти тест заново</a>
+
+    <script>
+        function saveResult(role, score) {
+            const skills = "{{ user_skills | join(', ') }}";
+            fetch('/save_result', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: `skills=${encodeURIComponent(skills)}&role=${encodeURIComponent(role)}&score=${score}`
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message))
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</body>
+</html>

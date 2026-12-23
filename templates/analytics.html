@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Аналитика IT-рынка</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; background: #f4f4f9; }
+        .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; }
+        .stat { font-size: 24px; color: #4CAF50; font-weight: bold; }
+        .item { margin: 10px 0; padding: 10px; background: #f9f9f9; border-radius: 5px; }
+        .nav { text-align: center; margin-bottom: 20px; }
+        .nav a { margin: 0 10px; color: #4CAF50; text-decoration: none; }
+        .bar { background: #4CAF50; height: 20px; border-radius: 3px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/">🏠 Главная</a>
+        <a href="/analytics">📊 Аналитика</a>
+    </div>
+    <h1>📊 Аналитика IT-рынка</h1>
+    <p>Данные основаны на {{ data.total_vacancies }} вакансиях с hh.ru (октябрь-декабрь 2021)</p>
+
+    <div class="card">
+        <h2>📈 Общая статистика</h2>
+        <p>Всего вакансий: <span class="stat">{{ data.total_vacancies }}</span></p>
+        <p>Уникальных ролей: <span class="stat">{{ data.total_roles }}</span></p>
+    </div>
+
+    <div class="card">
+        <h2>🎯 Топ-10 ролей по количеству вакансий</h2>
+        {% for role, count in data.top_roles %}
+        <div class="item">
+            <b>{{ role }}</b> — {{ count }} вакансий
+            <div class="bar" style="width: {{ (count / max_vacancies * 100)|int }}%"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>🔥 Топ-15 навыков в IT</h2>
+        {% for skill, count in data.top_skills.items() %}
+        <div class="item">
+            <b>{{ skill }}</b> — {{ count }} упоминаний
+            <div class="bar" style="width: {{ (count / max_skills_count * 100)|int }}%"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h2>💰 Медианная зарплата по ролям (топ-10)</h2>
+        {% for role, salary in data.salary_by_role.items() %}
+        <div class="item">
+            <b>{{ role }}</b> — {{ "%.0f"|format(salary) }} руб.
+            <div class="bar" style="width: {{ (salary / max_salary * 100)|int }}%; background: #2196F3;"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="/">← Вернуться к тесту</a>
+</body>
+</html>
